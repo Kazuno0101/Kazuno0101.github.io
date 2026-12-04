@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react'
 import { useLocale } from '../../hooks/useLocale.jsx'
 import { projectAccent } from '../../data/portfolio.js'
-import Reveal from '../ui/Reveal.jsx'
 
 // Per-card detail overlay: toggled on click, slides in from right.
 function CardDetail({ project, isOpen, card }) {
@@ -81,7 +80,7 @@ function CardDetail({ project, isOpen, card }) {
   )
 }
 
-export default function ProjectCard({ project, index }) {
+export default function ProjectCard({ project }) {
   const { t } = useLocale()
   const card = t.ui.card
   const accent = projectAccent[project.category] || projectAccent.tool
@@ -91,10 +90,7 @@ export default function ProjectCard({ project, index }) {
   const close = useCallback(() => setExpanded(false), [])
 
   return (
-    <Reveal
-      delay={index * 80}
-      className="border-b-3 sm:border-r-3 last:border-b-0 sm:last:border-b-3 last:border-r-0 border-ink dark:border-bg"
-    >
+    <div className="border-b-3 sm:border-r-3 last:border-b-0 sm:last:border-b-3 last:border-r-0 border-ink dark:border-bg">
       <article
         className={`card-shift relative flex flex-col gap-4 p-6 h-full border-3 border-ink dark:border-bg ${accent} overflow-hidden`}
         onClick={toggle}
@@ -170,6 +166,6 @@ export default function ProjectCard({ project, index }) {
         {/* Expanded detail overlay */}
         <CardDetail project={project} isOpen={expanded} card={card} />
       </article>
-    </Reveal>
+    </div>
   )
 }

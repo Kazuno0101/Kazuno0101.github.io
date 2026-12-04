@@ -149,20 +149,7 @@ body {
   transform: translateY(0);
 }
 
-/* Hero wordmark entrance: clip-up reveal */
-.hero-line {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(110%);
-  animation: heroUp 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes heroUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* Hero entrance kini via anime.js (timeline per-karakter) — lihat Hero.jsx */
 
 /* Marquee track — positioned by rAF in Marquee.jsx, not CSS animation */
 .marquee-track {
@@ -482,11 +469,6 @@ html.dark .grain-overlay {
   }
 
   .reveal {
-    opacity: 1;
-    transform: none;
-  }
-
-  .hero-line {
     opacity: 1;
     transform: none;
   }

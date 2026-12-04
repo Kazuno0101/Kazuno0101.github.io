@@ -1,4 +1,5 @@
 import { useLocale } from '../../hooks/useLocale.jsx'
+import useAnimeReveal from '../../anime/useAnimeReveal'
 import Reveal from '../ui/Reveal.jsx'
 import Marquee from '../ui/Marquee.jsx'
 import Sticker from '../ui/Sticker.jsx'
@@ -9,6 +10,9 @@ const panelTints = ['bg-amber text-ink', 'bg-blue text-ink', 'bg-lime text-ink']
 export default function Skills() {
   const { t } = useLocale()
   const skills = t.skills
+
+  // Panel skill masuk berurutan ala "sticker ditempel" saat scroll.
+  const gridRef = useAnimeReveal({ staggerDelay: 90, y: 26, scale: 0.92, rotate: 4 })
 
   // Di dalam komponen supaya ikut re-render saat locale berganti.
   const allSkills = skills.groups.flatMap((g) => g.items)
@@ -41,11 +45,10 @@ export default function Skills() {
           />
         </Reveal>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-3" ref={gridRef}>
           {skills.groups.map((group, i) => (
-            <Reveal
+            <div
               key={group.label}
-              delay={i * 100}
               className={`p-6 border-3 border-ink dark:border-bg shadow-hard ${panelTints[i % 3]}`}
             >
               <h3 className="font-mono text-xs uppercase mb-5 opacity-80 font-bold flex items-center gap-2">
@@ -62,7 +65,7 @@ export default function Skills() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </div>
           ))}
         </div>
       </div>

@@ -1,0 +1,21 @@
+import { useEffect, useState } from 'react'
+
+// Gate wajib untuk semua animasi JS (anime.js).
+// Kalau user minta reduced motion -> konten langsung tampil, tanpa animasi.
+// Sisanya ditangani CSS lewat @media (prefers-reduced-motion) di index.css.
+export default function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (e) => setReduced(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  return reduced
+}

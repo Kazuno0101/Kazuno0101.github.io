@@ -1,4 +1,7 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
+import { animate } from 'animejs'
+import { springSettle } from '../../anime/easings'
+import usePrefersReducedMotion from '../../anime/usePrefersReducedMotion'
 import { useLocale } from '../../hooks/useLocale.jsx'
 import Reveal from '../ui/Reveal.jsx'
 import SegmentedToggle from '../ui/SegmentedToggle.jsx'
@@ -57,6 +60,56 @@ export default function Projects() {
   // Reset expanded when type changes
   useEffect(() => { setExpanded(false) }, [projectType])
 
+  const gridRef = useRef(null)
+  const reduced = usePrefersReducedMotion()
+  const displayedKey = displayed.map((p) => p.id).join('-')
+
+  // Grid entrance: kartu masuk berurutan dengan spring saat section
+  // terlihat, dan re-stagger saat daftar kartu berubah (filter / show all).
+  // Tanpa JS atau reduced-motion -> kartu langsung tampil.
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!grid || reduced) return
+    const cards = Array.from(grid.children)
+    if (cards.length === 0) return
+
+    let anims = []
+    const rotFor = (i) => (i % 2 === 0 ? 2 : -2)
+
+    if (!sectionVisible) {
+      // Pre-hide sebelum paint — supaya tidak "terlihat dulu lalu loncat".
+      cards.forEach((el, i) => {
+        el.style.opacity = '0'
+        el.style.transform = `translateY(28px) rotate(${rotFor(i)}deg) scale(0.96)`
+      })
+    } else {
+      anims = cards.map((el, i) => {
+        const a = animate(el, {
+          opacity: [0, 1],
+          translateY: [28, 0],
+          rotate: [rotFor(i), 0],
+          scale: [0.96, 1],
+          delay: i * 60,
+          ease: springSettle,
+          onComplete: () => {
+            a.revert()
+            el.style.opacity = ''
+            el.style.transform = ''
+          },
+        })
+        return a
+      })
+    }
+
+    return () => {
+      anims.forEach((a) => a.revert())
+      cards.forEach((el) => {
+        el.style.opacity = ''
+        el.style.transform = ''
+      })
+    }
+  }, [reduced, sectionVisible, displayedKey])
+
   const filterOptions = t.ui.projectsSection.filters.map((opt) => ({
     ...opt,
     count: opt.value === 'all'
@@ -100,12 +153,14 @@ export default function Projects() {
           )}
         </Reveal>
 
-        <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-3 border-3 border-ink dark:border-bg auto-rows-fr">
-          {displayed.map((project, i) => (
+        <div
+          ref={gridRef}
+          className="grid gap-0 sm:grid-cols-2 lg:grid-cols-3 border-3 border-ink dark:border-bg auto-rows-fr"
+        >
+          {displayed.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}
-              index={i}
             />
           ))}
         </div>

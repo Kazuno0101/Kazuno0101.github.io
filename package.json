@@ -22,6 +22,7 @@
     "vite": "^7.2.4"
   },
   "dependencies": {
+    "animejs": "^5.0.0",
     "clsx": "^2.1.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.562.0",
